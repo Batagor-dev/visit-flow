@@ -5,20 +5,43 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 class UserSeeder extends Seeder
 {
     /**
-     * Seed dummy roles and users.
+     * Seed permission, role, dan akun demo awal.
      */
     public function run(): void
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        $adminRole = Role::firstOrCreate(['name' => 'admin']);
-        $salesRole = Role::firstOrCreate(['name' => 'sales']);
+        $permissions = [
+            'activities.view-all',
+            'activities.create',
+            'activities.assign-sales',
+            'activities.update-own',
+            'activities.update-any',
+            'activities.delete',
+        ];
+
+        foreach ($permissions as $permission) {
+            Permission::firstOrCreate([
+                'name' => $permission,
+                'guard_name' => 'web',
+            ]);
+        }
+
+        $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        $salesRole = Role::firstOrCreate(['name' => 'sales', 'guard_name' => 'web']);
+
+        $adminRole->syncPermissions($permissions);
+        $salesRole->syncPermissions([
+            'activities.create',
+            'activities.update-own',
+        ]);
 
         $users = [
             [
@@ -27,12 +50,12 @@ class UserSeeder extends Seeder
                 'role' => $adminRole,
             ],
             [
-                'name' => 'Sales Satu',
+                'name' => 'Daniel Carter',
                 'email' => 'sales1@visitflow.test',
                 'role' => $salesRole,
             ],
             [
-                'name' => 'Sales Dua',
+                'name' => 'Sarah Jenkins',
                 'email' => 'sales2@visitflow.test',
                 'role' => $salesRole,
             ],
