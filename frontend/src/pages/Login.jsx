@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { login } from '../api';
+import { checkAuth, login } from '../api';
 import { Button, Email, Password } from '../components';
 import AuthLayout from '../layouts/AuthLayout';
 import { ROUTES } from '../routes/paths';
@@ -15,6 +15,21 @@ export default function Login() {
   const [errors, setErrors] = useState({});
   const [generalError, setGeneralError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    checkAuth()
+      .then((response) => {
+        if (active && response.data?.authenticated) {
+          navigate(ROUTES.DASHBOARD, { replace: true });
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;

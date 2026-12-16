@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 class DashboardController extends Controller
 {
     /**
-     * Display dashboard data for the authenticated user.
+     * Display dashboard summary data for the authenticated user.
      */
     public function index(Request $request): JsonResponse
     {
@@ -22,7 +22,11 @@ class DashboardController extends Controller
                 'email' => $user->email,
                 'roles' => $user->getRoleNames(),
             ],
-            'message' => 'Welcome to VisitFlow Dashboard',
+            'stats' => [
+                'total_plans' => 0,
+                'visited' => 0,
+                'not_visited' => 0,
+            ],
         ]);
     }
 }

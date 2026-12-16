@@ -7,6 +7,11 @@ export const login = async (credentials) => {
   return apiClient.post('/login', credentials);
 };
 
-export const logout = () => apiClient.post('/logout');
+export const logout = async () => {
+  await getCsrfCookie();
+  return apiClient.post('/logout');
+};
+
+export const checkAuth = () => apiClient.get('/api/auth/check');
 
 export const getCurrentUser = () => apiClient.get('/api/user');
