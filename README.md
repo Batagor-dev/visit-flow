@@ -23,7 +23,14 @@ Seluruh endpoint data dilindungi autentikasi sesi **Laravel Sanctum + Fortify**.
 - Node.js `>= 18` & npm
 - MySQL (misal via Laragon) dengan database `visit_flow`
 
-### A. Backend (`backend/`)
+### A. Clone Repository & Buat Database
+```bash
+git clone https://github.com/Batagor-dev/visit-flow.git
+cd visit-flow
+```
+Buat database MySQL baru bernama **`visit_flow`** (misalnya lewat HeidiSQL, phpMyAdmin, atau MySQL CLI: `CREATE DATABASE visit_flow;`).
+
+### B. Setup Backend (`backend/`)
 ```bash
 cd backend
 composer install
@@ -52,7 +59,7 @@ php artisan serve
 ```
 Backend akan berjalan di `http://localhost:8000`.
 
-### B. Frontend (`frontend/`)
+### C. Setup Frontend (`frontend/`)
 ```bash
 cd frontend
 npm install
@@ -61,7 +68,7 @@ npm run dev
 ```
 Pastikan `VITE_API_URL=http://localhost:8000` di `frontend/.env`. Frontend akan berjalan di `http://localhost:5173`.
 
-### C. Menjalankan Pengujian (Tests)
+### D. Menjalankan Pengujian (Tests)
 ```bash
 cd backend
 php artisan test
