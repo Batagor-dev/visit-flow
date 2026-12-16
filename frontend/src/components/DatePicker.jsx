@@ -47,8 +47,13 @@ function formatDisplayDate(iso) {
   });
 }
 
+/**
+ * Komponen kalender DatePicker dengan dukungan mode 'range' (filter) dan 'single' (form).
+ */
 export default function DatePicker({
   id,
+  mode = 'range',
+  placement = 'bottom',
   label = 'Date Range',
   value = { start: '', end: '' },
   onChange,
@@ -61,8 +66,13 @@ export default function DatePicker({
   disabled = false,
   className = '',
 }) {
-  const start = value?.start || '';
-  const end = value?.end || '';
+  const isSingle = mode === 'single';
+  const start = isSingle
+    ? typeof value === 'string'
+      ? value
+      : ''
+    : value?.start || '';
+  const end = isSingle ? '' : value?.end || '';
 
   const [isOpen, setIsOpen] = useState(false);
   const initialDate = parseIsoDate(start) || new Date();
@@ -163,6 +173,12 @@ export default function DatePicker({
   };
 
   const handleSelectDate = (iso) => {
+    if (isSingle) {
+      onChange?.(iso);
+      setIsOpen(false);
+      return;
+    }
+
     if (!start || (start && end)) {
       onChange?.({ start: iso, end: '' });
       return;
@@ -178,10 +194,13 @@ export default function DatePicker({
 
   const handleClear = (event) => {
     event.stopPropagation();
-    onChange?.({ start: '', end: '' });
+    onChange?.(isSingle ? '' : { start: '', end: '' });
   };
 
   const displayValue = useMemo(() => {
+    if (isSingle) {
+      return start ? formatDisplayDate(start) : '';
+    }
     if (start && end) {
       return `${formatDisplayDate(start)} - ${formatDisplayDate(end)}`;
     }
@@ -189,7 +208,7 @@ export default function DatePicker({
       return `${formatDisplayDate(start)} - ...`;
     }
     return '';
-  }, [start, end]);
+  }, [isSingle, start, end]);
 
   return (
     <div ref={containerRef} className={`space-y-1.5 ${className}`}>
@@ -253,7 +272,11 @@ export default function DatePicker({
         )}
 
         {isOpen && (
-          <div className="absolute right-0 z-30 mt-2 w-72 rounded-2xl border border-neutral-200 bg-white p-4 shadow-lg shadow-black/[0.06] sm:left-0 sm:right-auto">
+          <div
+            className={`absolute right-0 z-30 w-72 rounded-2xl border border-neutral-200 bg-white p-4 shadow-lg shadow-black/[0.06] sm:left-0 sm:right-auto ${
+              placement === 'top' ? 'bottom-full mb-2' : 'mt-2'
+            }`}
+          >
             <div className="mb-3 flex items-center justify-between">
               <button
                 type="button"
@@ -319,7 +342,9 @@ export default function DatePicker({
             <div className="mt-3 flex items-center justify-between border-t border-neutral-100 pt-2.5">
               <button
                 type="button"
-                onClick={() => onChange?.({ start: '', end: '' })}
+                onClick={() =>
+                  onChange?.(isSingle ? '' : { start: '', end: '' })
+                }
                 className="rounded-lg px-2.5 py-1 text-xs font-medium text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-950"
               >
                 Reset
@@ -327,7 +352,9 @@ export default function DatePicker({
               <button
                 type="button"
                 onClick={() => {
-                  onChange?.({ start: todayIso, end: todayIso });
+                  onChange?.(
+                    isSingle ? todayIso : { start: todayIso, end: todayIso },
+                  );
                   setIsOpen(false);
                 }}
                 disabled={

@@ -3,6 +3,9 @@ import Dashboard from '../pages/Dashboard';
 import Login from '../pages/Login';
 import { ROUTES } from './paths';
 
+/**
+ * Konfigurasi routing halaman utama VisitFlow.
+ */
 export default function AppRoutes() {
   return (
     <Routes>

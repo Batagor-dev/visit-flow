@@ -1,6 +1,9 @@
 import { useId, useState } from 'react';
 import { LuEye, LuEyeOff } from 'react-icons/lu';
 
+/**
+ * Komponen input password dengan tombol toggle show/hide password.
+ */
 export default function Password({
   id,
   name = 'password',

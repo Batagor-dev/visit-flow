@@ -1,12 +1,22 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { checkAuth, login } from '../api';
-import { Button, Email, Password } from '../components';
+import {
+  AuthFormSkeleton,
+  Button,
+  Email,
+  Password,
+  useToast,
+} from '../components';
 import AuthLayout from '../layouts/AuthLayout';
 import { ROUTES } from '../routes/paths';
 
+/**
+ * Halaman Login VisitFlow menggunakan autentikasi sesi Laravel Fortify + Sanctum.
+ */
 export default function Login() {
   const navigate = useNavigate();
+  const toast = useToast();
 
   const [form, setForm] = useState({
     email: '',
@@ -15,6 +25,7 @@ export default function Login() {
   const [errors, setErrors] = useState({});
   const [generalError, setGeneralError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -24,7 +35,12 @@ export default function Login() {
           navigate(ROUTES.DASHBOARD, { replace: true });
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) {
+          setCheckingAuth(false);
+        }
+      });
 
     return () => {
       active = false;
@@ -50,6 +66,7 @@ export default function Login() {
 
     try {
       await login(form);
+      toast.success('Signed in successfully.');
       navigate(ROUTES.DASHBOARD, { replace: true });
     } catch (error) {
       const responseData = error.response?.data;
@@ -58,16 +75,26 @@ export default function Login() {
           email: responseData.errors.email?.[0] || '',
           password: responseData.errors.password?.[0] || '',
         });
+        toast.error('Invalid email or password.');
       } else {
-        setGeneralError(
+        const msg =
           responseData?.message ||
-            'Login failed. Please check your email and password.',
-        );
+          'Login failed. Please check your email and password.';
+        setGeneralError(msg);
+        toast.error(msg);
       }
     } finally {
       setLoading(false);
     }
   };
+
+  if (checkingAuth) {
+    return (
+      <AuthLayout>
+        <AuthFormSkeleton />
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout>

@@ -1,5 +1,8 @@
 import { Card } from '../components';
 
+/**
+ * Layout halaman autentikasi (Login) dengan card terpusat dan aksen latar monokrom.
+ */
 export default function AuthLayout({ children }) {
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-white px-4 py-12 text-neutral-950">

@@ -1,5 +1,8 @@
 import axios from 'axios';
 
+/**
+ * Instance Axios utama dengan kredensial cookie & XSRF token untuk Laravel Sanctum SPA.
+ */
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
   withCredentials: true,

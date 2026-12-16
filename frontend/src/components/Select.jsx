@@ -1,6 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { LuCheck, LuChevronDown, LuSearch, LuX } from 'react-icons/lu';
 
+/**
+ * Komponen dropdown select custom dengan dukungan pencarian dan clearable.
+ */
 export default function Select({
   id,
   label = 'Select',

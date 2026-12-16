@@ -1,5 +1,8 @@
 import { useId } from 'react';
 
+/**
+ * Komponen input email dengan floating label dan tampilan pesan error validasi.
+ */
 export default function Email({
   id,
   name = 'email',

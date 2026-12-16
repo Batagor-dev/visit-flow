@@ -7,6 +7,9 @@ const VARIANT_CLASSES = {
     'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500/30 shadow-sm',
 };
 
+/**
+ * Komponen tombol reusable dengan dukungan varian (primary, secondary, danger) dan state loading.
+ */
 export default function Button({
   type = 'button',
   variant = 'primary',
